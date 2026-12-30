@@ -60,59 +60,65 @@ jobs:
           strings_xml = values / "strings.xml"
           if not strings_xml.is_file():
               strings_xml.write_text(
-                  "<resources><string name=\"app_name\">LumaForge HDR</string></resources>\n",
+                  '<resources><string name="app_name">LumaForge HDR</string></resources>\n',
                   encoding="utf-8",
               )
           PY
 
       - name: Generate Gradle files
         run: |
-          set -e
-          cat <<'EOF' > settings.gradle
-          pluginManagement {
-              repositories { google(); mavenCentral(); gradlePluginPortal() }
-          }
-          dependencyResolutionManagement {
-              repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
-              repositories { google(); mavenCentral() }
-          }
-          rootProject.name = "LumaForgeHDR"
-          include ':app'
-          EOF
+          python3 - <<'PY'
+          from pathlib import Path
 
-          cat <<'EOF' > build.gradle
-          plugins {
-              id 'com.android.application' version '8.2.2' apply false
-          }
-          EOF
+          Path("gradle.properties").write_text(
+              "android.useAndroidX=true\n"
+              "org.gradle.jvmargs=-Xmx2048m -Dfile.encoding=UTF-8\n",
+              encoding="utf-8",
+          )
 
-          cat <<'EOF' > app/build.gradle
-          plugins {
-              id 'com.android.application'
-          }
-          android {
-              namespace 'com.lumaforge.hdr'
-              compileSdk 34
-              defaultConfig {
-                  applicationId "com.lumaforge.hdr"
-                  minSdk 26
-                  targetSdk 34
-                  versionCode 1
-                  versionName "1.0"
-              }
-              buildTypes {
-                  release { minifyEnabled false }
-              }
-              compileOptions {
-                  sourceCompatibility JavaVersion.VERSION_17
-                  targetCompatibility JavaVersion.VERSION_17
-              }
-          }
-          dependencies {
-              implementation 'androidx.appcompat:appcompat:1.6.1'
-              implementation 'androidx.webkit:webkit:1.10.0'
-          }
-          EOF
+          Path("settings.gradle").write_text(
+              'pluginManagement {\n'
+              '    repositories { google(); mavenCentral(); gradlePluginPortal() }\n'
+              '}\n'
+              'dependencyResolutionManagement {\n'
+              '    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)\n'
+              '    repositories { google(); mavenCentral() }\n'
+              '}\n'
+              'rootProject.name = "LumaForgeHDR"\n'
+              "include ':app'\n",
+              encoding="utf-8",
+          )
+
+          Path("build.gradle").write_text(
+              "plugins { id 'com.android.application' version '8.2.2' apply false }\n",
+              encoding="utf-8",
+          )
+
+          Path("app/build.gradle").write_text(
+              "plugins { id 'com.android.application' }\n"
+              "android {\n"
+              "    namespace 'com.lumaforge.hdr'\n"
+              "    compileSdk 34\n"
+              "    defaultConfig {\n"
+              '        applicationId "com.lumaforge.hdr"\n'
+              "        minSdk 26\n"
+              "        targetSdk 34\n"
+              "        versionCode 1\n"
+              '        versionName "1.0"\n'
+              "    }\n"
+              "    buildTypes { release { minifyEnabled false } }\n"
+              "    compileOptions {\n"
+              "        sourceCompatibility JavaVersion.VERSION_17\n"
+              "        targetCompatibility JavaVersion.VERSION_17\n"
+              "    }\n"
+              "}\n"
+              "dependencies {\n"
+              "    implementation 'androidx.appcompat:appcompat:1.6.1'\n"
+              "    implementation 'androidx.webkit:webkit:1.10.0'\n"
+              "}\n",
+              encoding="utf-8",
+          )
+          PY
 
       - name: Build Debug APK
         env:
@@ -120,7 +126,7 @@ jobs:
         run: |
           set -e
           gradle wrapper --gradle-version 8.2
-          ./gradlew assembleDebug
+          ./gradlew assembleDebug --stacktrace
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
