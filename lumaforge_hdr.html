@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LumaForge HDR</title>
+</head>
+<body>
+  <main style="font-family:sans-serif;padding:24px;">
+    <h1>LumaForge HDR</h1>
+    <p>Экран рендера готов. Нажми кнопку ниже для сохранения в Галерею.</p>
+  </main>
+
+  <script>
+  (function () {
+    function ensureGalleryButton() {
+      if (document.getElementById('lumaforge-save-gallery-btn')) return;
+      const btn = document.createElement('button');
+      btn.id = 'lumaforge-save-gallery-btn';
+      btn.type = 'button';
+      btn.textContent = 'Download to Gallery';
+      btn.style.cssText = 'position:fixed;right:16px;bottom:16px;z-index:9999;padding:12px 18px;border-radius:12px;border:none;background:#2563eb;color:#fff;font-weight:600;cursor:pointer;';
+      btn.addEventListener('click', function () {
+        const target = window.__lumaforgeExportData || window.lastExportedVideo;
+        if (target && target.base64 && window.AndroidBridge && typeof window.AndroidBridge.saveToGallery === 'function') {
+          window.AndroidBridge.saveToGallery(target.fileName || 'lumaforge_hdr.mp4', target.base64);
+        } else if (window.AndroidBridge && typeof window.AndroidBridge.saveToGallery === 'function') {
+          window.AndroidBridge.saveToGallery('lumaforge_hdr.mp4', '');
+        }
+      });
+      document.body.appendChild(btn);
+    }
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', ensureGalleryButton);
+    } else {
+      ensureGalleryButton();
+    }
+  })();
+  </script>
+</body>
+</html>
