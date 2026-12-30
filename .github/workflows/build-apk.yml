@@ -39,8 +39,72 @@ jobs:
 
       - name: Prepare assets and resources
         run: |
-          set -e
-          mkdir -p app/src/main/assets app/src/main/res/values
-          if [ -f lumaforge_hdr.html ]; then
-            cp lumaforge_hdr.html app/src/main
+          python3 - <<'PY'
+          from pathlib import Path
+          import shutil
+
+          assets = Path("app/src/main/assets")
+          values = Path("app/src/main/res/values")
+          assets.mkdir(parents=True, exist_ok=True)
+          values.mkdir(parents=True, exist_ok=True)
+
+          src_html = Path("lumaforge_hdr.html")
+          if src_html.is_file():
+              shutil.copyfile(src_html, assets / "index.html")
+          else:
+              (assets / "index.html").write_text(
+                  "<!doctype html><html><body><h1>LumaForge HDR</h1></body></html>\n",
+                  encoding="utf-8",
+              )
+
+          strings_xml = values / "strings.xml"
+          if not strings_xml.is_file():
+              strings_xml.write_text(
+                  "<resources><string name=\"app_name\">LumaForge HDR</string></resources>\n",
+                  encoding="utf-8",
+              )
+          PY
+
+      - name: Generate Gradle files
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          Path("settings.gradle").write_text("""pluginManagement {
+              repositories { google(); mavenCentral(); gradlePluginPortal() }
+          }
+          dependencyResolutionManagement {
+              repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+              repositories { google(); mavenCentral() }
+          }
+          rootProject.name = "LumaForgeHDR"
+          include ':app'
+          """, encoding="utf-8")
+
+          Path("build.gradle").write_text("""plugins {
+              id 'com.android.application' version '8.2.2' apply false
+          }
+          """, encoding="utf-8")
+
+          Path("app/build.gradle").write_text("""plugins {
+              id 'com.android.application'
+          }
+          android {
+              namespace 'com.lumaforge.hdr'
+              compileSdk 34
+              defaultConfig {
+                  applicationId "com.lumaforge.hdr"
+                  minSdk 26
+                  targetSdk 34
+                  versionCode 1
+                  versionName "1.0"
+              }
+              buildTypes {
+                  release { minifyEnabled false }
+              }
+              compileOptions {
+                  sourceCompatibility JavaVersion.VERSION_17
+                  targetCompatibility JavaVersion.VERSION_17
+              }
+          }
           
