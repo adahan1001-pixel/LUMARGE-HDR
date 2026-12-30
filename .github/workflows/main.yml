@@ -27,14 +27,8 @@ jobs:
       - name: Initialize Capacitor project
         run: |
           mkdir -p www
-          HTML_FILE=$(find . -maxdepth 3 -name "lumaforge_hdr.html" | head -n 1)
-          if [ -z "$HTML_FILE" ]; then
-            echo "ERROR: lumaforge_hdr.html not found in repository"
-            ls -la
-            exit 1
-          fi
-          echo "Using HTML file: $HTML_FILE"
-          cp "$HTML_FILE" www/index.html
+          unzip -o lumaforge-hdr.zip lumaforge_hdr.html
+          cp lumaforge_hdr.html www/index.html
           npm init -y
           npm install @capacitor/core @capacitor/cli @capacitor/android
           npx cap init "LumaForge HDR" "com.lumaforge.hdr" --web-dir=www
