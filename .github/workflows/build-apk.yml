@@ -67,10 +67,9 @@ jobs:
 
       - name: Generate Gradle files
         run: |
-          python3 - <<'PY'
-          from pathlib import Path
-
-          Path("settings.gradle").write_text("""pluginManagement {
+          set -e
+          cat <<'EOF' > settings.gradle
+          pluginManagement {
               repositories { google(); mavenCentral(); gradlePluginPortal() }
           }
           dependencyResolutionManagement {
@@ -79,14 +78,16 @@ jobs:
           }
           rootProject.name = "LumaForgeHDR"
           include ':app'
-          """, encoding="utf-8")
+          EOF
 
-          Path("build.gradle").write_text("""plugins {
+          cat <<'EOF' > build.gradle
+          plugins {
               id 'com.android.application' version '8.2.2' apply false
           }
-          """, encoding="utf-8")
+          EOF
 
-          Path("app/build.gradle").write_text("""plugins {
+          cat <<'EOF' > app/build.gradle
+          plugins {
               id 'com.android.application'
           }
           android {
@@ -107,4 +108,23 @@ jobs:
                   targetCompatibility JavaVersion.VERSION_17
               }
           }
+          dependencies {
+              implementation 'androidx.appcompat:appcompat:1.6.1'
+              implementation 'androidx.webkit:webkit:1.10.0'
+          }
+          EOF
+
+      - name: Build Debug APK
+        env:
+          ANDROID_HOME: /usr/local/lib/android/sdk
+        run: |
+          set -e
+          gradle wrapper --gradle-version 8.2
+          ./gradlew assembleDebug
+
+      - name: Upload APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-debug
+          path: app/build/outputs/apk/debug/app-debug.apk
           
