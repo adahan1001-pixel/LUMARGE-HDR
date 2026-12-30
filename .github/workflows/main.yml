@@ -22,44 +22,34 @@ jobs:
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
 
-      - name: Create Android project structure
+      - name: Prepare assets and resources
         run: |
-          mkdir -p app/src/main/java/com/lumaforge/hdr
-          mkdir -p app/src/main/res/values
-          mkdir -p app/src/main/assets
+          mkdir -p app/src/main/assets app/src/main/res/values
           cp lumaforge_hdr.html app/src/main/assets/index.html
+          if [ ! -f app/src/main/res/values/strings.xml ]; then
+            cat << 'EOF' > app/src/main/res/values/strings.xml
+            <resources><string name="app_name">LumaForge HDR</string></resources>
+            EOF
+          fi
 
       - name: Generate Gradle files
         run: |
           cat << 'EOF' > settings.gradle
           pluginManagement {
-              repositories {
-                  google()
-                  mavenCentral()
-                  gradlePluginPortal()
-              }
+              repositories { google(); mavenCentral(); gradlePluginPortal() }
           }
           dependencyResolutionManagement {
               repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
-              repositories {
-                  google()
-                  mavenCentral()
-              }
+              repositories { google(); mavenCentral() }
           }
           rootProject.name = "LumaForgeHDR"
           include ':app'
           EOF
-
           cat << 'EOF' > build.gradle
-          plugins {
-              id 'com.android.application' version '8.2.2' apply false
-          }
+          plugins { id 'com.android.application' version '8.2.2' apply false }
           EOF
-
           cat << 'EOF' > app/build.gradle
-          plugins {
-              id 'com.android.application'
-          }
+          plugins { id 'com.android.application' }
           android {
               namespace 'com.lumaforge.hdr'
               compileSdk 34
@@ -70,9 +60,7 @@ jobs:
                   versionCode 1
                   versionName "1.0"
               }
-              buildTypes {
-                  release { minifyEnabled false }
-              }
+              buildTypes { release { minifyEnabled false } }
               compileOptions {
                   sourceCompatibility JavaVersion.VERSION_17
                   targetCompatibility JavaVersion.VERSION_17
