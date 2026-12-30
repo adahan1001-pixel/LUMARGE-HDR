@@ -27,17 +27,28 @@ jobs:
       - name: Initialize Capacitor project
         run: |
           mkdir -p www
-          unzip -o lumaforge-hdr.zip lumaforge_hdr.html
+          if [ ! -f lumaforge_hdr.html ] && [ -f lumaforge-hdr.zip ]; then
+            unzip -o lumaforge-hdr.zip lumaforge_hdr.html
+          fi
           cp lumaforge_hdr.html www/index.html
           npm init -y
-          npm install @capacitor/core @capacitor/cli @capacitor/android
+          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
           npx cap init "LumaForge HDR" "com.lumaforge.hdr" --web-dir=www
           npx cap add android
           npx cap sync android
 
+      - name: Configure Gradle & SDK
+        run: |
+          echo "sdk.dir=${ANDROID_SDK_ROOT:-$ANDROID_HOME}" > android/local.properties
+          mkdir -p ~/.gradle
+          cat << 'EOF' > ~/.gradle/gradle.properties
+          org.gradle.jvmargs=-Xmx2560m -Dfile.encoding=UTF-8
+          org.gradle.daemon=false
+          EOF
+
       - name: Build Debug APK
         working-directory: android
-        run: chmod +x gradlew && ./gradlew assembleDebug
+        run: chmod +x gradlew && ./gradlew assembleDebug --stacktrace
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
